@@ -106,6 +106,7 @@ main { padding: 0 14px calc(150px + env(safe-area-inset-bottom)); }
 
 /* ---------- ท้าทาย ---------- */
 .seg { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.seg.two { grid-template-columns: repeat(2, 1fr); margin-bottom: 4px; }
 .seg-btn { min-height: 48px; border-radius: 16px; background: var(--card); border: 2px solid var(--line); font-weight: 700; }
 .seg-btn.on { background: var(--primary); border-color: var(--primary-dark); color: #fff; }
 .streak-num { font-size: 18px; text-align: center; }

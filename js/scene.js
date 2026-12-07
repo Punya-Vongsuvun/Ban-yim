@@ -83,6 +83,7 @@
       '<g id="moon" opacity="0"><circle cx="332" cy="74" r="44" fill="#FFF6C8" fill-opacity=".18"/><circle cx="332" cy="74" r="28" fill="#FFF3C4"/>' +
       '<circle cx="322" cy="66" r="5" fill="#EBDDA0"/><circle cx="341" cy="82" r="4" fill="#EBDDA0"/><circle cx="337" cy="63" r="2.5" fill="#EBDDA0"/></g>' +
       '<g id="clouds">' + cloud(0, 54, 1, .95) + cloud(0, 120, .7, .8) + cloud(0, 36, .85, .85) + '</g>' +
+      '<g id="itemBack"></g>' +
       /* ต้นไม้ด้านหลัง */
       '<rect x="56" y="240" width="16" height="100" rx="6" fill="#9B6B47"/>' +
       '<path d="M66 292 Q88 274 112 266" stroke="#9B6B47" stroke-width="6" fill="none" stroke-linecap="round"/>' +
@@ -99,6 +100,7 @@
       '<g id="treeSway"><g id="treeInner"></g></g>' +
       '<g id="leafFall"></g>' +
       '<path d="M0 392 Q120 376 220 388 T400 382 L400 440 L0 440 Z" fill="#8FC174"/>' +
+      '<g id="itemFront"></g>' +
       '<g id="animalLayer"></g>' +
       '<path d="M0 424 Q110 412 210 422 T400 416 L400 440 L0 440 Z" fill="#7DB563"/>' +
       tuft(20, 430, 1.1) + tuft(80, 426, .9) + tuft(146, 432, 1.2) + tuft(230, 428, 1) + tuft(300, 434, 1.1) + tuft(376, 428, 1) +
@@ -139,7 +141,7 @@
   // สัตว์ในฉาก: แสดงพร้อมกันได้ SCENE_MAX ตัว (นับทุกชนิดรวมกัน ตัวซ้ำชนิดเดียวกันนับเป็นคนละตัว)
   // ถ้าสะสมได้มากกว่านั้น ทุก ROTATE_SEC วินาทีจะเปลี่ยน 1 ตัว (ตัวที่อยู่นานสุดจางหายไป ตัวถัดไปจากคิวสุ่มจางเข้ามา)
   // คิวสุ่มรับประกันว่าทุกตัวได้ออกมาครบก่อนเริ่มรอบใหม่
-  const SCENE_MAX = 3, ROTATE_SEC = 8, FADE_SEC = 1;
+  const SCENE_MAX = 12, ROTATE_SEC = 8, FADE_SEC = 1;
   let visible = [];                // ตัวที่อยู่ในฉาก: { key, slot, act, born }
   let leaving = [];                // ตัวที่กำลังจางหาย: { ..., outAt }
   let bag = [];                    // คิวของรอบนี้ (key ที่ยังไม่ได้ออก)
@@ -246,9 +248,23 @@
     }
   }
 
+  // ของพิเศษ: วาดใหม่เฉพาะเมื่อชุดที่มีเปลี่ยน (ชิ้นละ 1 ตำแหน่ง ไม่ว่าจะได้กี่ชิ้น)
+  let itemSig = null;
+  function setItems(collection) {
+    const have = Store.ITEMS.filter(function (it) { return (collection[it.id] || 0) > 0; }).map(function (it) { return it.id; });
+    const sig = have.join(',');
+    if (sig === itemSig) return;
+    itemSig = sig;
+    ['back', 'front'].forEach(function (layerName) {
+      svg.querySelector(layerName === 'back' ? '#itemBack' : '#itemFront').innerHTML =
+        have.filter(function (id) { return Items.PLACE[id].layer === layerName; }).map(Items.node).join('');
+    });
+  }
+
   function update(v) {
     if (!svg) return;
     setTree(v.stage);
+    setItems(v.collection || {});
     setAnimals(v.collection || {});
     staticDrawn = false;             // ให้วาดท่านิ่งใหม่ถ้าเปิด Reduce Motion
   }

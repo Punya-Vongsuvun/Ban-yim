@@ -1,4 +1,4 @@
-/* สัตว์ 20 ชนิด: รูปวาด SVG + พฤติกรรมการขยับ */
+/* สัตว์ 60 ชนิด (20 ชนิดแรกวาดที่นี่ อีก 40 ชนิดอยู่ใน animals-more.js): รูปวาด SVG + พฤติกรรมการขยับ */
 (function () {
   'use strict';
   const NS = 'http://www.w3.org/2000/svg';
@@ -185,6 +185,9 @@
       '<circle cx="20" cy="-15.6" r="1.3" fill="#3A2418"/>'
   };
 
+  if (window.AnimalsMore) Object.assign(ART, window.AnimalsMore.ART);
+  const MORE = (window.AnimalsMore && window.AnimalsMore.MOVE) || {};
+
   function markup(type) { return ART[type] || ''; }
 
   // รูปนิ่งสำหรับสมุดสะสม
@@ -308,7 +311,7 @@
         const phase = t % 6;                       // ทุก 6 วินาทีมีช่วงเขย่าหางและเอียงตัว
         const act = phase > 4 ? Math.sin((phase - 4) * Math.PI) : 0;
         tail.setAttribute('transform', 'rotate(' + (act * Math.sin(t * 16) * 10).toFixed(1) + ' 8 4)');
-        setPos(g, 100 - i * 30, 250 - Math.max(0, act) * 1.2, 1, -act * 4);
+        setPos(g, 100 - (i % 3) * 30, 250 - Math.max(0, act) * 1.2, 1, -act * 4);
       };
     } else if (type === 'ant') {
       update = crawler(g, { y: 402 + (i % 3) * 6, speed: 14, wobble: 20, bob: 0.5, tilt: 2 });
@@ -335,7 +338,7 @@
     } else if (type === 'goldfish') {
       // ชามปลาตั้งบนพื้นหญ้า ปลาว่ายไปมาในชาม
       const fish = q('.fish'), ft = q('.ftail');
-      const bx = 62 + i * 112;
+      const bx = 62 + (i % 3) * 112;
       update = function (t) {
         const fx = 6 * Math.sin(t * .9 + p), fy = 2.5 * Math.sin(t * 1.7 + p);
         const dir = Math.cos(t * .9 + p) >= 0 ? 1 : -1;
@@ -350,8 +353,30 @@
         const phase = (t + p) % 5;
         const act = phase > 3.4 ? Math.sin((phase - 3.4) / 1.6 * Math.PI) : 0;
         head.setAttribute('transform', 'rotate(' + (act * 14).toFixed(1) + ' 0 -2)');
-        setPos(g, 312 - i * 36, 262, 1, 0);
+        setPos(g, 312 - (i % 3) * 36, 262, 1, 0);
       };
+    } else if (MORE[type]) {
+      const kind = MORE[type][0], o = MORE[type][1];
+      if (kind === 'crawl') update = crawler(g, Object.assign({}, o, { y: o.y + (i % 3) * 6 }));
+      else if (kind === 'hop') update = hopper(g, Object.assign({}, o, { y: o.y + (i % 3) * 6 }));
+      else if (kind === 'fly') {
+        const wings = Array.prototype.slice.call(g.querySelectorAll('.fw'));
+        update = function (t) {
+          const a = o.sp * t + p;
+          const x = o.cx + o.ax * Math.sin(a);
+          const y = o.cy + o.ay * Math.sin(.55 * t + p) + 12 * Math.sin(1.7 * t + p);
+          const s = (o.fmin + (1 - o.fmin) * Math.abs(Math.sin(t * o.flap + p))).toFixed(2);
+          wings.forEach(function (w) { w.setAttribute('transform', 'scale(1 ' + s + ')'); });
+          setPos(g, x, y, Math.cos(a) >= 0 ? 1 : -1, Math.cos(a) * o.rot);
+        };
+      } else {                                              // tank: ชามน้ำตั้งบนพื้นหญ้า สัตว์ลอยขึ้นลงเบาๆ
+        const tk = q('.tk');
+        const bx = 62 + (i % 3) * 112 + 30;
+        update = function (t) {
+          tk.setAttribute('transform', 'translate(' + (5 * Math.sin(t * .8 + p)).toFixed(1) + ' ' + (2.5 * Math.sin(t * 1.6 + p)).toFixed(1) + ')');
+          setPos(g, bx, 400, 1, 0);
+        };
+      }
     } else {
       update = function () {};
     }

@@ -130,7 +130,9 @@ service cloud.firestore {
       return d.diff(o).affectedKeys().hasOnly(['challengeLen']) && d.challengeLen in [7, 21, 30];
     }
 
-    // เปิดกล่องของขวัญ: กล่อง -1 และ (ได้สัตว์ 1 ตัว หรือไม่ได้สัตว์ = รางวัลจริง)
+    // เปิดกล่องของขวัญ: กล่อง -1 และ (ได้สัตว์/ของพิเศษ 1 ชิ้น หรือไม่ได้ = รางวัลจริง)
+    // รหัส 72 ตัว (สัตว์ 60 + ของพิเศษ 12) แบ่ง 8 กลุ่ม เพื่อให้นิพจน์ที่ประเมินต่อคำขอไม่เกินขีดจำกัดของ rules
+    // ต้องตรงกับ ANIMALS/ITEMS ใน js/store-firebase.js
     function inc(o, d, a) { return d.collection.get(a, 0) - o.collection.get(a, 0); }
     function isOpeningGift(o, d) {
       let ks = d.collection.diff(o.collection).affectedKeys();
@@ -139,12 +141,22 @@ service cloud.firestore {
         && d.gifts == o.gifts - 1
         && (ks.size() == 0
             || (ks.size() == 1
-                && ks.hasOnly(['butterfly', 'ladybug', 'bee', 'dragonfly', 'snail', 'firefly', 'bird', 'ant', 'cricket', 'grasshopper', 'caterpillar', 'frog', 'chick', 'goldfish', 'turtle', 'rabbit', 'squirrel', 'hedgehog', 'owl', 'deer'])
-                && inc(o, d, 'butterfly') in [0, 1] && inc(o, d, 'ladybug') in [0, 1] && inc(o, d, 'bee') in [0, 1] && inc(o, d, 'dragonfly') in [0, 1]
-                && inc(o, d, 'snail') in [0, 1] && inc(o, d, 'firefly') in [0, 1] && inc(o, d, 'bird') in [0, 1] && inc(o, d, 'ant') in [0, 1]
-                && inc(o, d, 'cricket') in [0, 1] && inc(o, d, 'grasshopper') in [0, 1] && inc(o, d, 'caterpillar') in [0, 1] && inc(o, d, 'frog') in [0, 1]
-                && inc(o, d, 'chick') in [0, 1] && inc(o, d, 'goldfish') in [0, 1] && inc(o, d, 'turtle') in [0, 1] && inc(o, d, 'rabbit') in [0, 1]
-                && inc(o, d, 'squirrel') in [0, 1] && inc(o, d, 'hedgehog') in [0, 1] && inc(o, d, 'owl') in [0, 1] && inc(o, d, 'deer') in [0, 1]));
+                && ((ks.hasOnly(['butterfly', 'ladybug', 'bee', 'dragonfly', 'snail', 'firefly', 'bird', 'ant', 'cricket'])
+                    && inc(o, d, 'butterfly') in [0, 1] && inc(o, d, 'ladybug') in [0, 1] && inc(o, d, 'bee') in [0, 1] && inc(o, d, 'dragonfly') in [0, 1] && inc(o, d, 'snail') in [0, 1] && inc(o, d, 'firefly') in [0, 1] && inc(o, d, 'bird') in [0, 1] && inc(o, d, 'ant') in [0, 1] && inc(o, d, 'cricket') in [0, 1])
+                    || (ks.hasOnly(['grasshopper', 'caterpillar', 'frog', 'chick', 'goldfish', 'turtle', 'rabbit', 'squirrel', 'hedgehog'])
+                    && inc(o, d, 'grasshopper') in [0, 1] && inc(o, d, 'caterpillar') in [0, 1] && inc(o, d, 'frog') in [0, 1] && inc(o, d, 'chick') in [0, 1] && inc(o, d, 'goldfish') in [0, 1] && inc(o, d, 'turtle') in [0, 1] && inc(o, d, 'rabbit') in [0, 1] && inc(o, d, 'squirrel') in [0, 1] && inc(o, d, 'hedgehog') in [0, 1])
+                    || (ks.hasOnly(['owl', 'deer', 'cat', 'dog', 'pig', 'calf', 'lamb', 'duck', 'goose'])
+                    && inc(o, d, 'owl') in [0, 1] && inc(o, d, 'deer') in [0, 1] && inc(o, d, 'cat') in [0, 1] && inc(o, d, 'dog') in [0, 1] && inc(o, d, 'pig') in [0, 1] && inc(o, d, 'calf') in [0, 1] && inc(o, d, 'lamb') in [0, 1] && inc(o, d, 'duck') in [0, 1] && inc(o, d, 'goose') in [0, 1])
+                    || (ks.hasOnly(['hen', 'pony', 'panda', 'bear', 'fox', 'monkey', 'elephant', 'giraffe', 'zebra'])
+                    && inc(o, d, 'hen') in [0, 1] && inc(o, d, 'pony') in [0, 1] && inc(o, d, 'panda') in [0, 1] && inc(o, d, 'bear') in [0, 1] && inc(o, d, 'fox') in [0, 1] && inc(o, d, 'monkey') in [0, 1] && inc(o, d, 'elephant') in [0, 1] && inc(o, d, 'giraffe') in [0, 1] && inc(o, d, 'zebra') in [0, 1])
+                    || (ks.hasOnly(['penguin', 'koala', 'mouse', 'hamster', 'crab', 'otter', 'peacock', 'kangaroo', 'beetle'])
+                    && inc(o, d, 'penguin') in [0, 1] && inc(o, d, 'koala') in [0, 1] && inc(o, d, 'mouse') in [0, 1] && inc(o, d, 'hamster') in [0, 1] && inc(o, d, 'crab') in [0, 1] && inc(o, d, 'otter') in [0, 1] && inc(o, d, 'peacock') in [0, 1] && inc(o, d, 'kangaroo') in [0, 1] && inc(o, d, 'beetle') in [0, 1])
+                    || (ks.hasOnly(['spider', 'silkworm', 'wasp', 'moth', 'pigeon', 'parrot', 'sparrow', 'bat', 'clownfish'])
+                    && inc(o, d, 'spider') in [0, 1] && inc(o, d, 'silkworm') in [0, 1] && inc(o, d, 'wasp') in [0, 1] && inc(o, d, 'moth') in [0, 1] && inc(o, d, 'pigeon') in [0, 1] && inc(o, d, 'parrot') in [0, 1] && inc(o, d, 'sparrow') in [0, 1] && inc(o, d, 'bat') in [0, 1] && inc(o, d, 'clownfish') in [0, 1])
+                    || (ks.hasOnly(['seaturtle', 'octopus', 'seahorse', 'dolphin', 'unicorn', 'dragon', 'bench', 'swing', 'lamp'])
+                    && inc(o, d, 'seaturtle') in [0, 1] && inc(o, d, 'octopus') in [0, 1] && inc(o, d, 'seahorse') in [0, 1] && inc(o, d, 'dolphin') in [0, 1] && inc(o, d, 'unicorn') in [0, 1] && inc(o, d, 'dragon') in [0, 1] && inc(o, d, 'bench') in [0, 1] && inc(o, d, 'swing') in [0, 1] && inc(o, d, 'lamp') in [0, 1])
+                    || (ks.hasOnly(['birdhouse', 'bigflower', 'tent', 'picnic', 'kite', 'balloons', 'fountain', 'snowman', 'rainbow'])
+                    && inc(o, d, 'birdhouse') in [0, 1] && inc(o, d, 'bigflower') in [0, 1] && inc(o, d, 'tent') in [0, 1] && inc(o, d, 'picnic') in [0, 1] && inc(o, d, 'kite') in [0, 1] && inc(o, d, 'balloons') in [0, 1] && inc(o, d, 'fountain') in [0, 1] && inc(o, d, 'snowman') in [0, 1] && inc(o, d, 'rainbow') in [0, 1]))));
     }
 
     // ของสุ่มพิเศษ: วันโชคดี (วันละครั้ง) บ้านได้กล่อง +1 โดยไม่ต้องทำภารกิจ
