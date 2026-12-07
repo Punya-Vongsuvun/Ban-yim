@@ -97,20 +97,27 @@ service cloud.firestore {
             && d.garden.hasAll(o.garden)
             && d.garden[o.garden.size()].number == o.treeNumber);
     }
-    // ผลของวันท้าทาย: คืน [streak ใหม่, กล่องโบนัส]
+    // ตัวนับต่อเนื่องแยก 3 ชุด (streak7/21/30): บ้านเก่าที่ยังไม่มีฟิลด์ถือว่า 0
+    function prevS(o, k) { return o.lastCountedDate == yesterdayStr() ? o.get(k, 0) : 0; }
+    function nextS(o, k, len) { return prevS(o, k) + 1 >= len ? 0 : prevS(o, k) + 1; }
+    function bonusS(o, k, len) { return prevS(o, k) + 1 >= len ? 2 : 0; }
     function streakOk(o, d, giftsFromStars) {
       let today = todayStr();
       return o.lastCountedDate == today
-        ? (d.lastCountedDate == today && d.streak == o.streak && d.gifts == o.gifts + giftsFromStars)
+        ? (d.lastCountedDate == today
+            && d.get('streak7', 0) == o.get('streak7', 0)
+            && d.get('streak21', 0) == o.get('streak21', 0)
+            && d.get('streak30', 0) == o.get('streak30', 0)
+            && d.gifts == o.gifts + giftsFromStars)
         : (d.lastCountedDate == today
-            && ((o.lastCountedDate == yesterdayStr() ? o.streak : 0) + 1 >= o.challengeLen
-                ? (d.streak == 0 && d.gifts == o.gifts + giftsFromStars + 2)
-                : (d.streak == (o.lastCountedDate == yesterdayStr() ? o.streak : 0) + 1
-                   && d.gifts == o.gifts + giftsFromStars)));
+            && d.streak7 == nextS(o, 'streak7', 7)
+            && d.streak21 == nextS(o, 'streak21', 21)
+            && d.streak30 == nextS(o, 'streak30', 30)
+            && d.gifts == o.gifts + giftsFromStars + bonusS(o, 'streak7', 7) + bonusS(o, 'streak21', 21) + bonusS(o, 'streak30', 30));
     }
     function isCounting(f, o, d) {
       // เช็กเรื่องถูกๆ ก่อน (ดาว/ต้นไม้/สตรีค) แล้วค่อยตรวจเอกสารของวัน
-      return d.diff(o).affectedKeys().hasOnly(['stars', 'treeStars', 'treeStage', 'treeNumber', 'garden', 'gifts', 'streak', 'lastCountedDate'])
+      return d.diff(o).affectedKeys().hasOnly(['stars', 'treeStars', 'treeStage', 'treeNumber', 'garden', 'gifts', 'streak7', 'streak21', 'streak30', 'lastCountedDate'])
         && d.stars == o.stars + 1
         && treeOk(o, d)
         && validStage(d)
@@ -182,7 +189,7 @@ service cloud.firestore {
         && f.matches('[A-HJ-NP-Z2-9]{6}')
         && request.resource.data.keys().hasOnly(['name', 'code', 'createdAt', 'members', 'roles',
              'stars', 'treeStars', 'treeStage', 'treeNumber', 'garden', 'gifts',
-             'streak', 'challengeLen', 'lastCountedDate', 'collection'])
+             'streak7', 'streak21', 'streak30', 'challengeLen', 'lastCountedDate', 'collection'])
         && request.resource.data.code == f
         && request.resource.data.createdAt == request.time
         && request.resource.data.members.keys().hasOnly([request.auth.uid])

@@ -55,6 +55,7 @@ const ANIMALS = [
 // ต้องตรงกับเกณฑ์ '0cd' (= 205) ใน firestore.rules (ฟังก์ชัน isLucky) ถ้าแก้ต้องแก้ทั้งสองที่แล้ววาง Rules ใหม่
 const LUCKY_HEX3 = 205;
 // ดาวขั้นต่ำของแต่ละขั้นต้นไม้ (ขั้น 1-4) | ครบทุกภารกิจ 3 ข้อ x 7 วัน = 21 ดาว ต้นถึงขั้นสูงสุดพอดี
+const CHALLENGE_LENS = [7, 21, 30];
 const STAGE_AT = [5, 10, 15, 21];
 const TREE_FULL = STAGE_AT[STAGE_AT.length - 1];
 function stageOf(ts) { return STAGE_AT.filter(function (n) { return ts >= n; }).length; }
@@ -343,7 +344,7 @@ function view() {
     garden: f.garden || [],
     gifts: f.gifts || 0,
     luckyToday: f.luckyDate === S.dayKey,
-    streak: (f.lastCountedDate === S.dayKey || f.lastCountedDate === prevDate(S.dayKey)) ? (f.streak || 0) : 0,
+    streak: (f.lastCountedDate === S.dayKey || f.lastCountedDate === prevDate(S.dayKey)) ? (f['streak' + (f.challengeLen || 7)] || 0) : 0,
     challengeLen: f.challengeLen || 7,
     collection: f.collection || {},
     missions,
@@ -365,7 +366,7 @@ const parentOnly = () => myRole() === 'dad' || myRole() === 'mom';
 /* ---------- กติกานับดาว (คืนค่าฟิลด์ของบ้านที่ต้องอัปเดต) ---------- */
 // ภารกิจครบทุกคนที่อยู่ในบ้าน (พ่อ แม่ ลูก + ลูกคนที่ 2/3 ถ้ามี) 1 ข้อ = 1 ดาว | ต้นไม้โตขั้น 1-4 ที่ 5/10/15/21 ดาว | ทุก 3 ดาว = 1 กล่อง
 // ต้นไม้เต็ม (21 ดาว) แล้วได้ดาวถัดไป: ย้ายลงสวนอัตโนมัติ เริ่มต้นใหม่ (ดาวนั้นเป็นของต้นใหม่)
-// วันท้าทาย: นับวันละ 1 ครั้งเมื่อมีภารกิจครบทุกคนข้อแรก ครบ challengeLen = +2 กล่อง แล้วเริ่มนับใหม่
+// วันท้าทาย: นับวันละ 1 ครั้งเมื่อมีภารกิจครบทุกคนข้อแรก แยกตัวนับ 7/21/30 วัน ครบชุดไหน +2 กล่อง แล้วเริ่มนับชุดนั้นใหม่
 function countStar(f, today) {
   const fu = {};
   const stars = (f.stars || 0) + 1;
@@ -378,9 +379,13 @@ function countStar(f, today) {
   fu.treeStage = stageOf(ts);
   if (stars % 3 === 0) gifts += 1;
   if (f.lastCountedDate !== today) {
-    const prev = f.lastCountedDate === prevDate(today) ? (f.streak || 0) : 0;
-    const ns = prev + 1;
-    if (ns >= (f.challengeLen || 7)) { fu.streak = 0; gifts += 2; } else fu.streak = ns;
+    // ตัวนับแยก 3 ชุด (7/21/30 วัน) ครบรอบชุดไหน = +2 กล่อง และรีเซ็ตเฉพาะชุดนั้น
+    CHALLENGE_LENS.forEach(function (len) {
+      const k = 'streak' + len;
+      const prev = f.lastCountedDate === prevDate(today) ? (f[k] || 0) : 0;
+      const ns = prev + 1;
+      if (ns >= len) { fu[k] = 0; gifts += 2; } else fu[k] = ns;
+    });
     fu.lastCountedDate = today;
   }
   fu.gifts = gifts;
@@ -488,7 +493,7 @@ function newFamilyDoc(code, role) {
     members: { [myUid()]: { role, name: DEFAULT_NAMES[role] } },
     roles: { [role]: myUid() },
     stars: 0, treeStars: 0, treeStage: 0, treeNumber: 1, garden: [], gifts: 0,
-    streak: 0, challengeLen: 7, lastCountedDate: null, collection: {}
+    streak7: 0, streak21: 0, streak30: 0, challengeLen: 7, lastCountedDate: null, collection: {}
   };
 }
 
