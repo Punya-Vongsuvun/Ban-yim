@@ -88,15 +88,25 @@
   }
 
   /* ---------- 3. สะสม ---------- */
+  let collectSub = 'animals';                 // แถบที่เลือกอยู่ในหน้าสะสม: animals | items
+  function setCollectSub(n) { collectSub = n === 'items' ? 'items' : 'animals'; }
+  function petCard(a, n, art) {
+    return '<div class="pet' + (n ? '' : ' locked') + '">' +
+      (a.rarity ? '<span class="rare">' + a.rarity + '</span>' : '') +
+      '<div class="pet-art">' + (n ? art : '<span class="qqq">???</span>') + '</div>' +
+      '<div class="pet-name">' + (n ? esc(a.name) : '???') + '</div>' +
+      (n ? '<div class="pet-n">× ' + n + '</div>' : '') + '</div>';
+  }
   function collect(v) {
-    let h = '<h2>สมุดสะสมสัตว์</h2><div class="grid3">';
-    Store.ANIMALS.forEach(function (a) {
+    const list = collectSub === 'items' ? Store.ITEMS : Store.ANIMALS;
+    const got = list.filter(function (a) { return v.collection[a.id]; }).length;
+    let h = '<div class="seg two" role="group" aria-label="หมวดสะสม">' +
+      '<button class="seg-btn' + (collectSub === 'animals' ? ' on' : '') + '" data-action="collectSub" data-sub="animals" aria-pressed="' + (collectSub === 'animals') + '">🐾 สัตว์</button>' +
+      '<button class="seg-btn' + (collectSub === 'items' ? ' on' : '') + '" data-action="collectSub" data-sub="items" aria-pressed="' + (collectSub === 'items') + '">✨ ของพิเศษ</button></div>' +
+      '<h2>' + (collectSub === 'items' ? 'ของพิเศษตกแต่งสวน' : 'สมุดสะสมสัตว์') + ' <small class="muted">' + got + ' / ' + list.length + '</small></h2><div class="grid3">';
+    list.forEach(function (a) {
       const n = v.collection[a.id] || 0;
-      h += '<div class="pet' + (n ? '' : ' locked') + '">' +
-        (a.rarity ? '<span class="rare">' + a.rarity + '</span>' : '') +
-        '<div class="pet-art">' + (n ? Animals.icon(a.id, 64) : '<span class="qqq">???</span>') + '</div>' +
-        '<div class="pet-name">' + (n ? esc(a.name) : '???') + '</div>' +
-        (n ? '<div class="pet-n">× ' + n + '</div>' : '') + '</div>';
+      h += petCard(a, n, collectSub === 'items' ? Items.icon(a.id, 56) : Animals.icon(a.id, 64));
     });
     h += '</div><h2>สวนของเรา</h2>';
     if (!v.garden.length) {
@@ -183,5 +193,5 @@
     }).join('');
   }
 
-  window.Screens = { esc, home, challenge, collect, messages, emojiPanel, parentsHead, parentsNote, houseCard, memberList, missionList, rewardList, iconPicker };
+  window.Screens = { esc, home, challenge, collect, setCollectSub, messages, emojiPanel, parentsHead, parentsNote, houseCard, memberList, missionList, rewardList, iconPicker };
 })();

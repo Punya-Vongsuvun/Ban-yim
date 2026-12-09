@@ -91,6 +91,12 @@
           '<h3>ได้ ' + Screens.esc(a.name) + '!</h3>' +
           (a.rarity ? '<p class="rare-big">✨ ' + a.rarity + ' ✨</p>' : '') +
           '<p class="muted">ไปอยู่ในสวนของเราแล้ว</p>';
+      } else if (res.type === 'item') {
+        const it = Store.item(res.id);
+        body = '<div class="reveal-art">' + Items.icon(res.id, 140) + '</div>' +
+          '<h3>ได้ ' + Screens.esc(it.name) + '!</h3>' +
+          (it.rarity ? '<p class="rare-big">✨ ' + it.rarity + ' ✨</p>' : '') +
+          '<p class="muted">ของพิเศษนี้ไปตกแต่งสวนของเราแล้ว</p>';
       } else {
         body = '<div class="reveal-art big">🎉</div><h3>ได้รางวัลจริง!</h3><p class="prize">' + Screens.esc(res.title) + '</p>';
       }
@@ -129,6 +135,7 @@
       case 'sendEmoji': A.sendMessage(d.e); break;
       case 'toggleDone': A.toggleDone(d.id); break;
       case 'setLen': A.setLen(Number(d.len)); break;
+      case 'collectSub': Screens.setCollectSub(d.sub); render(); break;
       case 'openGift': openGift(); break;
       case 'closeModal': closeModal(); break;
       case 'toggleMission': A.toggleMission(d.id); break;

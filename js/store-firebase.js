@@ -49,8 +49,65 @@ const ANIMALS = [
   { id: 'squirrel',    name: 'กระรอก',    weight: 5,  rarity: 'ไม่ค่อยเจอ' },
   { id: 'hedgehog',    name: 'เม่น',       weight: 4,  rarity: 'ไม่ค่อยเจอ' },
   { id: 'owl',         name: 'นกฮูก',     weight: 3,  rarity: 'หายาก' },
-  { id: 'deer',        name: 'กวางน้อย',   weight: 1.5, rarity: 'หายากมาก' }
+  { id: 'deer',        name: 'กวางน้อย',   weight: 1.5, rarity: 'หายากมาก' },
+  // เพิ่มอีก 40 ชนิด (รหัสต้องตรงกับ animals-more.js และ isOpeningGift ใน firestore.rules)
+  { id: 'cat', name: 'แมว', weight: 10, rarity: '' },
+  { id: 'dog', name: 'สุนัข', weight: 10, rarity: '' },
+  { id: 'pig', name: 'ลูกหมู', weight: 9, rarity: '' },
+  { id: 'calf', name: 'ลูกวัว', weight: 8, rarity: '' },
+  { id: 'lamb', name: 'ลูกแกะ', weight: 8, rarity: '' },
+  { id: 'duck', name: 'เป็ด', weight: 9, rarity: '' },
+  { id: 'goose', name: 'ห่าน', weight: 7, rarity: 'ไม่ค่อยเจอ' },
+  { id: 'hen', name: 'ไก่', weight: 9, rarity: '' },
+  { id: 'pony', name: 'ม้าโพนี่', weight: 5, rarity: 'ไม่ค่อยเจอ' },
+  { id: 'panda', name: 'แพนด้า', weight: 3, rarity: 'หายาก' },
+  { id: 'bear', name: 'ลูกหมี', weight: 5, rarity: 'ไม่ค่อยเจอ' },
+  { id: 'fox', name: 'จิ้งจอก', weight: 5, rarity: 'ไม่ค่อยเจอ' },
+  { id: 'monkey', name: 'ลิง', weight: 6, rarity: 'ไม่ค่อยเจอ' },
+  { id: 'elephant', name: 'ช้างน้อย', weight: 3, rarity: 'หายาก' },
+  { id: 'giraffe', name: 'ยีราฟ', weight: 3, rarity: 'หายาก' },
+  { id: 'zebra', name: 'ม้าลาย', weight: 4, rarity: 'ไม่ค่อยเจอ' },
+  { id: 'penguin', name: 'เพนกวิน', weight: 4, rarity: 'ไม่ค่อยเจอ' },
+  { id: 'koala', name: 'โคอาล่า', weight: 4, rarity: 'ไม่ค่อยเจอ' },
+  { id: 'mouse', name: 'หนู', weight: 10, rarity: '' },
+  { id: 'hamster', name: 'แฮมสเตอร์', weight: 8, rarity: '' },
+  { id: 'crab', name: 'ปู', weight: 7, rarity: 'ไม่ค่อยเจอ' },
+  { id: 'otter', name: 'นากน้อย', weight: 4, rarity: 'ไม่ค่อยเจอ' },
+  { id: 'peacock', name: 'นกยูง', weight: 3, rarity: 'หายาก' },
+  { id: 'kangaroo', name: 'จิงโจ้', weight: 3, rarity: 'หายาก' },
+  { id: 'beetle', name: 'ด้วง', weight: 10, rarity: '' },
+  { id: 'spider', name: 'แมงมุม', weight: 9, rarity: '' },
+  { id: 'silkworm', name: 'หนอนไหม', weight: 9, rarity: '' },
+  { id: 'wasp', name: 'ตัวต่อ', weight: 8, rarity: '' },
+  { id: 'moth', name: 'ผีเสื้อกลางคืน', weight: 8, rarity: '' },
+  { id: 'pigeon', name: 'นกพิราบ', weight: 8, rarity: '' },
+  { id: 'parrot', name: 'นกแก้ว', weight: 5, rarity: 'ไม่ค่อยเจอ' },
+  { id: 'sparrow', name: 'นกกระจอก', weight: 9, rarity: '' },
+  { id: 'bat', name: 'ค้างคาว', weight: 5, rarity: 'ไม่ค่อยเจอ' },
+  { id: 'clownfish', name: 'ปลาการ์ตูน', weight: 5, rarity: 'ไม่ค่อยเจอ' },
+  { id: 'seaturtle', name: 'เต่าทะเล', weight: 4, rarity: 'ไม่ค่อยเจอ' },
+  { id: 'octopus', name: 'ปลาหมึก', weight: 4, rarity: 'ไม่ค่อยเจอ' },
+  { id: 'seahorse', name: 'ม้าน้ำ', weight: 3, rarity: 'หายาก' },
+  { id: 'dolphin', name: 'โลมา', weight: 2, rarity: 'หายากมาก' },
+  { id: 'unicorn', name: 'ยูนิคอร์น', weight: 1, rarity: 'หายากมาก' },
+  { id: 'dragon', name: 'มังกรน้อย', weight: 1, rarity: 'หายากมาก' }
 ];
+// ของพิเศษ: ไอเท็มตกแต่งสวน (รหัสต้องตรงกับ items.js และ firestore.rules) ได้จากกล่องเดียวกับสัตว์
+const ITEMS = [
+  { id: 'bench', name: 'ม้านั่ง', weight: 12, rarity: '' },
+  { id: 'swing', name: 'ชิงช้า', weight: 10, rarity: '' },
+  { id: 'lamp', name: 'โคมไฟ', weight: 12, rarity: '' },
+  { id: 'birdhouse', name: 'บ้านนก', weight: 12, rarity: '' },
+  { id: 'bigflower', name: 'ดอกไม้ยักษ์', weight: 11, rarity: '' },
+  { id: 'tent', name: 'เต็นท์', weight: 8, rarity: '' },
+  { id: 'picnic', name: 'ตะกร้าปิกนิก', weight: 10, rarity: '' },
+  { id: 'kite', name: 'ว่าว', weight: 8, rarity: '' },
+  { id: 'balloons', name: 'ลูกโป่ง', weight: 8, rarity: '' },
+  { id: 'fountain', name: 'น้ำพุ', weight: 5, rarity: 'ไม่ค่อยเจอ' },
+  { id: 'snowman', name: 'ตุ๊กตาหิมะ', weight: 4, rarity: 'ไม่ค่อยเจอ' },
+  { id: 'rainbow', name: 'รุ้ง', weight: 2, rarity: 'หายากมาก' }
+];
+const ITEM_SHARE = 0.2;   // ในกล่องที่ไม่ใช่รางวัลจริง: 20% ได้ของพิเศษ / 80% ได้สัตว์
 // วันโชคดี: โอกาสได้กล่องฟรี 1 กล่อง/วัน = LUCKY_HEX3 / 4096 (205 ≈ 5%)
 // ต้องตรงกับเกณฑ์ '0cd' (= 205) ใน firestore.rules (ฟังก์ชัน isLucky) ถ้าแก้ต้องแก้ทั้งสองที่แล้ววาง Rules ใหม่
 const LUCKY_HEX3 = 205;
@@ -462,7 +519,7 @@ const A = {
     }));
   },
 
-  // เปิดกล่องของขวัญ: 85% สัตว์ / 15% รางวัลจริง (ใช้ transaction กันเปิดซ้ำ)
+  // เปิดกล่องของขวัญ: 15% รางวัลจริง / ที่เหลือ 80% สัตว์ 20% ของพิเศษ (ใช้ transaction กันเปิดซ้ำ)
   openGift() {
     const rewards = S.rewards.slice();
     return runTransaction(db, async function (tx) {
@@ -473,10 +530,11 @@ const A = {
       if (rewards.length && Math.random() < 0.15) {
         result = { type: 'reward', title: rewards[Math.floor(Math.random() * rewards.length)].title };
       } else {
-        const total = ANIMALS.reduce(function (s, a) { return s + a.weight; }, 0);
-        let x = Math.random() * total, pick = ANIMALS[0];
-        for (const a of ANIMALS) { x -= a.weight; if (x < 0) { pick = a; break; } }
-        result = { type: 'animal', id: pick.id };
+        const isItem = Math.random() < ITEM_SHARE, list = isItem ? ITEMS : ANIMALS;
+        const total = list.reduce(function (s, a) { return s + a.weight; }, 0);
+        let x = Math.random() * total, pick = list[0];
+        for (const a of list) { x -= a.weight; if (x < 0) { pick = a; break; } }
+        result = { type: isItem ? 'item' : 'animal', id: pick.id };
         up['collection.' + pick.id] = increment(1);
       }
       tx.update(famRef(), up);
@@ -549,8 +607,9 @@ async function join(code, role) {
 function enter(code) { startFamily(cleanCode(code)); }
 
 window.Store = {
-  ROLES, ROLE_IDS, isChild, ANIMALS, STAGE_NAMES, DEFAULT_NAMES, EMOJIS, MSG_MAX,
+  ROLES, ROLE_IDS, isChild, ANIMALS, ITEMS, STAGE_NAMES, DEFAULT_NAMES, EMOJIS, MSG_MAX,
   animal: id => ANIMALS.find(a => a.id === id),
+  item: id => ITEMS.find(a => a.id === id),
   status: () => status,
   statusMsg: () => statusMsg,
   view, act: A,
