@@ -60,26 +60,27 @@ service cloud.firestore {
     function dayPath(f) { return /databases/$(database)/documents/families/$(f)/days/$(todayStr()); }
 
     // ---------- กติกานับดาว ----------
-    // ภารกิจ mid ที่ "เพิ่งถูกนับ" ในคำขอนี้ (ดูจากเอกสารของวันก่อน/หลังเขียน)
-    function countedBefore(f) { return get(dayPath(f)).data.get('counted', {}); }
-    function countedAfter(f) { return getAfter(dayPath(f)).data.get('counted', {}); }
-    function newlyCounted(f) { return countedAfter(f).diff(countedBefore(f)).affectedKeys(); }
     // ในคำขอเดียวกัน เอกสารของวันต้องมีภารกิจที่เพิ่งถูกนับ "ข้อเดียว" (ข้อที่ระบุใน tick.m) และครบทุกคนในบ้านจริง
-    function oneNewlyCounted(f) {
-      let dn = getAfter(dayPath(f)).data;
+    // (ดูจากเอกสารของวันก่อน/หลังเขียน) | คำนวณเส้นทางของวัน/เอกสารแต่ละครั้งเดียว เพราะ rules จำกัด 1,000 นิพจน์ต่อคำขอ
+    function oneNewlyCounted(f, o) {
+      let dp = dayPath(f);
+      let dn = getAfter(dp).data;
       let mid = dn.tick.m;
-      let ks = newlyCounted(f);
+      let cb = get(dp).data.get('counted', {});
+      let ca = dn.get('counted', {});
+      let ks = ca.diff(cb).affectedKeys();
+      let dm = dn.done[mid];
       return ks.size() == 1
         && ks.hasOnly([mid])
-        && !(mid in countedBefore(f))
-        && countedAfter(f)[mid] == true
+        && !(mid in cb)
+        && ca[mid] == true
         && (mid in dn.missionIds)
-        && dn.done[mid].get('dad', false) == true
-        && dn.done[mid].get('mom', false) == true
-        && dn.done[mid].get('kid', false) == true
+        && dm.get('dad', false) == true
+        && dm.get('mom', false) == true
+        && dm.get('kid', false) == true
         // ลูกคนที่ 2/3: ถ้ามีคนเลือกบทบาทนั้นในบ้านแล้ว ต้องทำด้วย (ยังไม่มีคนเลือกไม่ต้องรอ)
-        && (!('kid2' in famData(f).roles) || dn.done[mid].get('kid2', false) == true)
-        && (!('kid3' in famData(f).roles) || dn.done[mid].get('kid3', false) == true);
+        && (!('kid2' in o.roles) || dm.get('kid2', false) == true)
+        && (!('kid3' in o.roles) || dm.get('kid3', false) == true);
     }
 
     function validStage(d) {
@@ -98,11 +99,13 @@ service cloud.firestore {
             && d.garden[o.garden.size()].number == o.treeNumber);
     }
     // ตัวนับต่อเนื่องแยก 3 ชุด (streak7/21/30): บ้านเก่าที่ยังไม่มีฟิลด์ถือว่า 0
-    function prevS(o, k) { return o.lastCountedDate == yesterdayStr() ? o.get(k, 0) : 0; }
-    function nextS(o, k, len) { return prevS(o, k) + 1 >= len ? 0 : prevS(o, k) + 1; }
-    function bonusS(o, k, len) { return prevS(o, k) + 1 >= len ? 2 : 0; }
+    // คำนวณ "เมื่อวาน" และค่าก่อนหน้าของแต่ละชุดแค่ครั้งเดียว (rules จำกัด 1,000 นิพจน์ต่อคำขอ เรียกซ้ำแล้วเกิน)
     function streakOk(o, d, giftsFromStars) {
       let today = todayStr();
+      let cont = o.lastCountedDate == yesterdayStr();
+      let p7 = cont ? o.get('streak7', 0) : 0;
+      let p21 = cont ? o.get('streak21', 0) : 0;
+      let p30 = cont ? o.get('streak30', 0) : 0;
       return o.lastCountedDate == today
         ? (d.lastCountedDate == today
             && d.get('streak7', 0) == o.get('streak7', 0)
@@ -110,10 +113,10 @@ service cloud.firestore {
             && d.get('streak30', 0) == o.get('streak30', 0)
             && d.gifts == o.gifts + giftsFromStars)
         : (d.lastCountedDate == today
-            && d.streak7 == nextS(o, 'streak7', 7)
-            && d.streak21 == nextS(o, 'streak21', 21)
-            && d.streak30 == nextS(o, 'streak30', 30)
-            && d.gifts == o.gifts + giftsFromStars + bonusS(o, 'streak7', 7) + bonusS(o, 'streak21', 21) + bonusS(o, 'streak30', 30));
+            && d.streak7 == (p7 + 1 >= 7 ? 0 : p7 + 1)
+            && d.streak21 == (p21 + 1 >= 21 ? 0 : p21 + 1)
+            && d.streak30 == (p30 + 1 >= 30 ? 0 : p30 + 1)
+            && d.gifts == o.gifts + giftsFromStars + (p7 + 1 >= 7 ? 2 : 0) + (p21 + 1 >= 21 ? 2 : 0) + (p30 + 1 >= 30 ? 2 : 0));
     }
     function isCounting(f, o, d) {
       // เช็กเรื่องถูกๆ ก่อน (ดาว/ต้นไม้/สตรีค) แล้วค่อยตรวจเอกสารของวัน
@@ -122,7 +125,7 @@ service cloud.firestore {
         && treeOk(o, d)
         && validStage(d)
         && streakOk(o, d, d.stars % 3 == 0 ? 1 : 0)
-        && oneNewlyCounted(f);
+        && oneNewlyCounted(f, o);
     }
 
     // เปลี่ยนจำนวนวันท้าทาย
